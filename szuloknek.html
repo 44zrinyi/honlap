@@ -61,105 +61,33 @@
 </nav>
 <main>
   <section>
-    <h2>Bejgli sütés – feliratkozás</h2>
-    <p>December 5-én bejgli sütés lesz több helyszínen. Válasszatok helyszínt, és írjátok be a neveteket az űrlapon (helyszínenként 2–3 nagycserkész és 2–3 kiscserkész):</p>
-    <style>
-    #bejgli-table table{width:100%;table-layout:fixed;border-collapse:collapse}
-    #bejgli-table th,#bejgli-table td{border:1px solid var(--line);padding:.35rem .45rem;word-wrap:break-word}
-    #bejgli-table th:nth-child(1){width:18%}
-    #bejgli-table th:nth-child(2){width:22%}
-    #bejgli-table th:nth-child(3){width:20%}
-    #bejgli-table th:nth-child(4){width:20%}
-    #bejgli-table th:nth-child(5){width:20%}
-    </style>
-    <div id="bejgli-table"><p>Táblázat betöltése…</p></div>
-    <h3 style="margin-top:1.2rem">Cserkész feliratkozás</h3>
-    <form id="bejgli-form" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:end;margin-top:.8rem">
-      <label>Név<br><input type="text" id="bf-nev" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
-      <label>Helyszín<br><select id="bf-helyszin" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></select></label>
-      <label><input type="radio" name="bf-tipus" value="nagy" checked> Nagycserkész</label>
-      <label><input type="radio" name="bf-tipus" value="kis"> Kiscserkész</label>
-      <button type="submit" style="background:var(--green-dark);color:#fff;border:0;border-radius:6px;padding:.45rem 1rem;cursor:pointer">Feliratkozom</button>
-    </form>
-    <p id="bf-msg" style="margin-top:.4rem"></p>
-    <h3 style="margin-top:1.2rem">Helyszínként jelentkezem</h3>
-    <p>Ha nálatok is lehet bejglit sütni, jelentkezzetek helyszínként:</p>
-    <form id="bejgli-host-form" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:end;margin-top:.5rem">
-      <label>Név<br><input type="text" id="bh-nev" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
-      <label>Cím<br><input type="text" id="bh-cim" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
-      <label>Alkalmas időpont (nem kötelező)<br><input type="text" id="bh-ido" style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
-      <button type="submit" style="background:var(--green-dark);color:#fff;border:0;border-radius:6px;padding:.45rem 1rem;cursor:pointer">Jelentkezem</button>
-    </form>
-    <p id="bh-msg" style="margin-top:.4rem"></p>
-    <script>
-    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx9gmem8r09y8_ZVYR1mPWWJ6KGr5HJW0GwrCvq8LX8ANrxVhcPn4X_xmRXg-BsU2nWPA/exec";
-    var SHEET_ID = "1nHcLZLz8ujKmND0p1H6F-S05SvzSZ1LiONzAunVrDNI";
-    function bejgliLoad() {
-      fetch("https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json")
-        .then(function(r){ return r.text(); })
-        .then(function(t){
-          var j = JSON.parse(t.substring(t.indexOf("{"), t.lastIndexOf("}") + 1));
-          var rows = j.table.rows.map(function(r){ return r.c.map(function(c){ return c && c.v != null ? String(c.v) : ""; }); });
-          var html = '<table class="events"><thead><tr><th>Helyszín</th><th>Cím</th><th>Időpont</th><th>Nagycserkészek</th><th>Kiscserkészek</th></tr></thead><tbody>';
-          var sel = document.getElementById("bf-helyszin");
-          sel.innerHTML = "";
-          rows.forEach(function(r){
-            if (!r[1]) return;
-            var nagy = [r[4], r[5], r[6]].filter(Boolean).join(", ") || "–";
-            var kis = [r[7], r[8], r[9]].filter(Boolean).join(", ") || "–";
-            html += "<tr><td><strong>" + r[1] + "</strong></td><td>" + (r[2] || "") + "</td><td>" + (r[3] || "") + "</td><td>" + nagy + "</td><td>" + kis + "</td></tr>";
-            var o = document.createElement("option"); o.value = r[1]; o.textContent = r[1]; sel.appendChild(o);
-          });
-          html += "</tbody></table>";
-          document.getElementById("bejgli-table").innerHTML = html;
-        })
-        .catch(function(){ document.getElementById("bejgli-table").innerHTML = "<p>A táblázat most nem tölthető be.</p>"; });
-    }
-    bejgliLoad();
-    document.getElementById("bejgli-form").addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var msg = document.getElementById("bf-msg");
-      if (!APPS_SCRIPT_URL) { msg.textContent = "A feliratkozás hamarosan elérhető."; return; }
-      var data = {
-        nev: document.getElementById("bf-nev").value.trim(),
-        helyszin: document.getElementById("bf-helyszin").value,
-        tipus: document.querySelector('input[name="bf-tipus"]:checked').value
-      };
-      msg.textContent = "Küldés…";
-      fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          if (res.ok) { msg.textContent = "Köszönjük, feliratkoztál!"; document.getElementById("bf-nev").value = ""; bejgliLoad(); }
-          else { msg.textContent = res.error || "Hiba történt."; }
-        })
-        .catch(function(){ msg.textContent = "Hiba történt, próbáld újra."; });
-    });
-    document.getElementById("bejgli-host-form").addEventListener("submit", function(ev){
-      ev.preventDefault();
-      var msg = document.getElementById("bh-msg");
-      if (!APPS_SCRIPT_URL) { msg.textContent = "A jelentkezés hamarosan elérhető."; return; }
-      var data = {
-        action: "host",
-        nev: document.getElementById("bh-nev").value.trim(),
-        cim: document.getElementById("bh-cim").value.trim(),
-        ido: document.getElementById("bh-ido").value.trim()
-      };
-      msg.textContent = "Küldés…";
-      fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
-        .then(function(r){ return r.json(); })
-        .then(function(res){
-          if (res.ok) { msg.textContent = "Köszönjük a jelentkezést!"; document.getElementById("bh-nev").value = ""; document.getElementById("bh-cim").value = ""; document.getElementById("bh-ido").value = ""; bejgliLoad(); }
-          else { msg.textContent = res.error || "Hiba történt."; }
-        })
-        .catch(function(){ msg.textContent = "Hiba történt, próbáld újra."; });
-    });
-    </script>
+    <h2>Konzerv pakolás</h2>
+    <p><strong>December 10., csütörtök, 18:00–19:00</strong> — St. Pius X Catholic Church youth center, <strong>1280 NW Saltzman Rd, Portland, OR 97229</strong>.</p>
+    <p>Karácsony előtt a St. Pius X templom és a St. Vincent de Paul karácsonyi konzervadományait dobozoljuk, hogy azok hatékonyan és igazságosan jussanak el a rászorulókhoz. Fakultatív program — aki tud, jöjjön segíteni.</p>
+    <p><strong>Fontos:</strong> a szervezők pontban 18:00-kor kezdenek, ezért érkezz 5–10 perccel hamarabb. Késve érkezve már nehezebb bekapcsolódni, amikor a munka már megy.</p>
+    <p>Korábbi képek és beszámolók: <a href="taboraink.html#szolgalatok">Események / Szolgálatok →</a> · <a href="https://facebook.com/100064488078197/posts/pfbid0pdgty7uiYtZCEitekJQ4WoupADQqTdEaXCMX3nPnK2Ga2neBEt6sLGZWUVvGnfGel/" target="_blank" rel="noopener">Konzerv pakolás 2023 (Facebook) →</a> · <a href="https://facebook.com/100064488078197/posts/pfbid0EAbcjHVAkE23VhtxosBBfBCdXKetL5GnEtPnsBukH4UNu8JQkAQbBqAhrMbLsUf8l/" target="_blank" rel="noopener">Adományválogatás 2025 (Facebook) →</a></p>
   </section>
   <section>
-    <h2>Betlehemes előadás</h2>
-    <p>December 12-én a Mikulás bulin Betlehemes előadás lesz (és bejgli árulás is). Idén is a tavalyi, Hanga által írt betlehemest adjuk elő; a szerepeket a cserkészek maguk osztották újra, a szereposztás a szöveg első oldalán található.</p>
-    <p>Gyakorolni főleg a csütörtöki foglalkozásokon fogunk, december 12-én pedig az előadás előtt összepróbáljuk a kicsikkel is. A kiscserkészek házi feladata megtanulni a három népéneket: <em>Dicsőség mennyben az Istennek</em>, <em>Pásztorok, keljünk fel</em> és <em>Pásztorok, pásztorok</em> (a YouTube segít). Akinek nincs szerepe, pásztor vagy angyal lesz – kérjük, gondoskodjatok jelmezről.</p>
+    <h2>Mikulás buli és Betlehemes előadás</h2>
+    <p><strong>December 12., szombat, 13:30–17:00</strong> — West Linn Lutheran Church, <strong>20390 Willamette Drive, West Linn, OR 97068</strong>.</p>
+    <p><strong>Program:</strong></p>
+    <ul>
+      <li>13:30 – Érkezés</li>
+      <li>14:00 – Karácsonyi istentisztelet</li>
+      <li>Istentisztelet után – Betlehemes előadás</li>
+      <li>15:30 – Mikulás ünnep</li>
+      <li>kb. 16:30 – A Mikulás érkezése</li>
+    </ul>
+    <p>Bejgli árulás is lesz.</p>
+    <p>Idén is a tavalyi, Hanga által írt betlehemest adjuk elő; a szerepeket a cserkészek maguk osztották újra, a szereposztás a szöveg első oldalán található.</p>
+    <p>Gyakorolni főleg a csütörtöki foglalkozásokon fogunk, december 12-én pedig az előadás előtt összepróbáljuk a kicsikkel is. A kiscserkészek házi feladata megtanulni a három népéneket: <em>Dicsőség mennyben az Istennek</em>, <em>Pásztorok, keljünk fel</em> és <em>Pásztorok, pásztorok</em> (a YouTube segít). Akinek nincs szerepe, pásztor vagy angyal lesz – kérjük, gondoskodjatok jelmezről (szárny, glória). Barnás kaftánunk van nagy méretben pásztornak, fogadósnak.</p>
     <p><a href="betlehemes-2026.pdf" target="_blank" rel="noopener">A Betlehemes szövege (PDF) →</a></p>
+  </section>
+  <section>
+    <h2>Cserkészkarácsony</h2>
+    <p><strong>December 20., vasárnap, 16:00–20:00</strong> — Gerda klubháza (community center), <strong>8840 SW Ash Meadows Cir, Apt 837, Wilsonville, OR 97070</strong>.</p>
+    <p>Az év utolsó közös programja: karácsonyozás a csapattal.</p>
+    <p><strong>Ajándékhúzás:</strong> a húzás már megtörtént, mindenki tudja, kit húzott. Hozz egy saját készítésű ajándékot (sütemény, kézműves alkotás, vagy egy megvásárolt készlet összeállítása) annak, akit húztál. A kisebbek a kisebbek közül, a nagyobbak a nagyobbak közül húztak.</p>
   </section>
   <section>
     <h2>Karácsonyi koncert</h2>
