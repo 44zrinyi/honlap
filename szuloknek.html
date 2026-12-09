@@ -94,6 +94,107 @@
     <p><a href="https://portlandyouthphil.org/events/events/65th-annual-concert-at-christmas/1308" target="_blank" rel="noopener">Jegyvásárlás →</a></p>
   </section>
   <section>
+    <p><select id="archiv-valaszto" aria-label="Régebbi események" style="padding:.4rem;border:1px solid var(--line);border-radius:6px">
+      <option value="">Régebbi események</option>
+      <option value="bejgli">Bejgli sütés – feliratkozás (2026. december)</option>
+    </select></p>
+    <div id="archiv-bejgli" hidden>
+    <h2>Bejgli sütés – feliratkozás</h2>
+    <p>December 5-én bejgli sütés lesz több helyszínen. Válasszatok helyszínt, és írjátok be a neveteket az űrlapon (helyszínenként 2–3 nagycserkész és 2–3 kiscserkész):</p>
+    <style>
+    #bejgli-table table{width:100%;table-layout:fixed;border-collapse:collapse}
+    #bejgli-table th,#bejgli-table td{border:1px solid var(--line);padding:.35rem .45rem;word-wrap:break-word}
+    #bejgli-table th:nth-child(1){width:18%}
+    #bejgli-table th:nth-child(2){width:22%}
+    #bejgli-table th:nth-child(3){width:20%}
+    #bejgli-table th:nth-child(4){width:20%}
+    #bejgli-table th:nth-child(5){width:20%}
+    </style>
+    <div id="bejgli-table"><p>Táblázat betöltése…</p></div>
+    <h3 style="margin-top:1.2rem">Cserkész feliratkozás</h3>
+    <form id="bejgli-form" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:end;margin-top:.8rem">
+      <label>Név<br><input type="text" id="bf-nev" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
+      <label>Helyszín<br><select id="bf-helyszin" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></select></label>
+      <label><input type="radio" name="bf-tipus" value="nagy" checked> Nagycserkész</label>
+      <label><input type="radio" name="bf-tipus" value="kis"> Kiscserkész</label>
+      <button type="submit" style="background:var(--green-dark);color:#fff;border:0;border-radius:6px;padding:.45rem 1rem;cursor:pointer">Feliratkozom</button>
+    </form>
+    <p id="bf-msg" style="margin-top:.4rem"></p>
+    <h3 style="margin-top:1.2rem">Helyszínként jelentkezem</h3>
+    <p>Ha nálatok is lehet bejglit sütni, jelentkezzetek helyszínként:</p>
+    <form id="bejgli-host-form" style="display:flex;flex-wrap:wrap;gap:.5rem;align-items:end;margin-top:.5rem">
+      <label>Név<br><input type="text" id="bh-nev" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
+      <label>Cím<br><input type="text" id="bh-cim" required style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
+      <label>Alkalmas időpont (nem kötelező)<br><input type="text" id="bh-ido" style="padding:.4rem;border:1px solid var(--line);border-radius:6px"></label>
+      <button type="submit" style="background:var(--green-dark);color:#fff;border:0;border-radius:6px;padding:.45rem 1rem;cursor:pointer">Jelentkezem</button>
+    </form>
+    <p id="bh-msg" style="margin-top:.4rem"></p>
+    <script>
+    var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx9gmem8r09y8_ZVYR1mPWWJ6KGr5HJW0GwrCvq8LX8ANrxVhcPn4X_xmRXg-BsU2nWPA/exec";
+    var SHEET_ID = "1nHcLZLz8ujKmND0p1H6F-S05SvzSZ1LiONzAunVrDNI";
+    function bejgliLoad() {
+      fetch("https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:json")
+        .then(function(r){ return r.text(); })
+        .then(function(t){
+          var j = JSON.parse(t.substring(t.indexOf("{"), t.lastIndexOf("}") + 1));
+          var rows = j.table.rows.map(function(r){ return r.c.map(function(c){ return c && c.v != null ? String(c.v) : ""; }); });
+          var html = '<table class="events"><thead><tr><th>Helyszín</th><th>Cím</th><th>Időpont</th><th>Nagycserkészek</th><th>Kiscserkészek</th></tr></thead><tbody>';
+          var sel = document.getElementById("bf-helyszin");
+          sel.innerHTML = "";
+          rows.forEach(function(r){
+            if (!r[1]) return;
+            var nagy = [r[4], r[5], r[6]].filter(Boolean).join(", ") || "–";
+            var kis = [r[7], r[8], r[9]].filter(Boolean).join(", ") || "–";
+            html += "<tr><td><strong>" + r[1] + "</strong></td><td>" + (r[2] || "") + "</td><td>" + (r[3] || "") + "</td><td>" + nagy + "</td><td>" + kis + "</td></tr>";
+            var o = document.createElement("option"); o.value = r[1]; o.textContent = r[1]; sel.appendChild(o);
+          });
+          html += "</tbody></table>";
+          document.getElementById("bejgli-table").innerHTML = html;
+        })
+        .catch(function(){ document.getElementById("bejgli-table").innerHTML = "<p>A táblázat most nem tölthető be.</p>"; });
+    }
+    bejgliLoad();
+    document.getElementById("bejgli-form").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var msg = document.getElementById("bf-msg");
+      if (!APPS_SCRIPT_URL) { msg.textContent = "A feliratkozás hamarosan elérhető."; return; }
+      var data = {
+        nev: document.getElementById("bf-nev").value.trim(),
+        helyszin: document.getElementById("bf-helyszin").value,
+        tipus: document.querySelector('input[name="bf-tipus"]:checked').value
+      };
+      msg.textContent = "Küldés…";
+      fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (res.ok) { msg.textContent = "Köszönjük, feliratkoztál!"; document.getElementById("bf-nev").value = ""; bejgliLoad(); }
+          else { msg.textContent = res.error || "Hiba történt."; }
+        })
+        .catch(function(){ msg.textContent = "Hiba történt, próbáld újra."; });
+    });
+    document.getElementById("bejgli-host-form").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var msg = document.getElementById("bh-msg");
+      if (!APPS_SCRIPT_URL) { msg.textContent = "A jelentkezés hamarosan elérhető."; return; }
+      var data = {
+        action: "host",
+        nev: document.getElementById("bh-nev").value.trim(),
+        cim: document.getElementById("bh-cim").value.trim(),
+        ido: document.getElementById("bh-ido").value.trim()
+      };
+      msg.textContent = "Küldés…";
+      fetch(APPS_SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (res.ok) { msg.textContent = "Köszönjük a jelentkezést!"; document.getElementById("bh-nev").value = ""; document.getElementById("bh-cim").value = ""; document.getElementById("bh-ido").value = ""; bejgliLoad(); }
+          else { msg.textContent = res.error || "Hiba történt."; }
+        })
+        .catch(function(){ msg.textContent = "Hiba történt, próbáld újra."; });
+    });
+    </script>
+    </div>
+  </section>
+  <section>
     <h2>Olvasási különpróba (OKP)</h2>
     <p>Az Olvasási különpróba (OKP) a KMCSSZ online olvasási programja: a gyerekek magyarul olvasnak külön, majd az <a href="https://okp.kmcssz.org/login" target="_blank" rel="noopener">okp.kmcssz.org</a> oldalon válaszolnak feladatokra. A feladatok tartalmaznak egy kis olvasnivalót is. A szintek sorrendben: <strong>Induló, Gyalogló, Futó, Vágtató, Szárnyaló</strong>. Az elvégzett szint jelvénye az ing bal felső karjára kerül.</p>
     <h3>Miért kell?</h3>
@@ -183,6 +284,9 @@ document.getElementById('uniform-toggle').addEventListener('click', function(){
   more.hidden = !open;
   this.setAttribute('aria-expanded', open ? 'true' : 'false');
   this.textContent = open ? 'Kevesebb ↑' : 'Tovább →';
+});
+document.getElementById('archiv-valaszto').addEventListener('change', function(){
+  document.getElementById('archiv-bejgli').hidden = this.value !== 'bejgli';
 });
 </script>
 </body>
