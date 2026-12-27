@@ -61,19 +61,20 @@
 </nav>
 <main>
   <section>
-    <h2>Karácsonyi koncert</h2>
-    <p>December 26-án 19:30-kor karácsonyi koncert lesz a Schnitzer Hallban (Portland Youth Philharmonic, 65. karácsonyi koncert) — Gia is játszik. Jegyek: $25 felnőtt / $15 gyerek. Eddig a zsöllye (Orchestra) V-sorának közepére vettünk jegyeket.</p>
-    <p><a href="https://portlandyouthphil.org/events/events/65th-annual-concert-at-christmas/1308" target="_blank" rel="noopener">Jegyvásárlás →</a></p>
-  </section>
-  <section>
     <h2>Régebbi események</h2>
     <p><select id="archiv-valaszto" aria-label="Régebbi események" style="padding:.4rem;border:1px solid var(--line);border-radius:6px">
       <option value="">Válassz...</option>
+      <option value="koncert">Karácsonyi koncert (2026. december)</option>
       <option value="karacsony">Cserkészkarácsony (2026. december)</option>
       <option value="mikulas">Mikulás buli és Betlehemes előadás (2026. december)</option>
       <option value="konzerv">Konzerv pakolás (2026. december)</option>
       <option value="bejgli">Bejgli sütés – feliratkozás (2026. december)</option>
     </select></p>
+    <div id="archiv-koncert" hidden>
+    <h2>Karácsonyi koncert</h2>
+    <p>December 26-án 19:30-kor karácsonyi koncert lesz a Schnitzer Hallban (Portland Youth Philharmonic, 65. karácsonyi koncert) — Gia is játszik. Jegyek: $25 felnőtt / $15 gyerek. Eddig a zsöllye (Orchestra) V-sorának közepére vettünk jegyeket.</p>
+    <p><a href="https://portlandyouthphil.org/events/events/65th-annual-concert-at-christmas/1308" target="_blank" rel="noopener">Jegyvásárlás →</a></p>
+    </div>
     <div id="archiv-karacsony" hidden>
     <h2>Cserkészkarácsony</h2>
     <p><strong>December 20., vasárnap, 16:00–20:00</strong> — Gerda klubháza (community center), <strong>8890 SW Ash Meadows Circle, Wilsonville, OR 97070</strong>. <a href="https://maps.app.goo.gl/RdXMkdQbJDPYHXtA7">Térkép →</a></p>
@@ -297,6 +298,7 @@ document.getElementById('uniform-toggle').addEventListener('click', function(){
   this.textContent = open ? 'Kevesebb ↑' : 'Tovább →';
 });
 document.getElementById('archiv-valaszto').addEventListener('change', function(){
+  document.getElementById('archiv-koncert').hidden = this.value !== 'koncert';
   document.getElementById('archiv-karacsony').hidden = this.value !== 'karacsony';
   document.getElementById('archiv-mikulas').hidden = this.value !== 'mikulas';
   document.getElementById('archiv-konzerv').hidden = this.value !== 'konzerv';
