@@ -8,6 +8,11 @@
 </head>
 <body>
 <p><a href="kapcsolat.html">Kapcsolat</a></p>
+<script>
+window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+if(new URLSearchParams(location.search).has('va-disable')){try{localStorage.setItem('va-disable','1')}catch(e){}}
+window.va('beforeSend',function(e){try{if(localStorage.getItem('va-disable'))return null}catch(x){}return e});
+</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
