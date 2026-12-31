@@ -33,6 +33,10 @@
   table.events th,table.events td{padding:.35rem .45rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
   table.events thead th{color:var(--green-dark)}
   h3{color:var(--green-dark);margin:1rem 0 .3rem}
+  .lightbox{position:fixed;inset:0;background:rgba(20,30,20,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:1rem}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:96vw;max-height:92vh;background:#fff;border-radius:8px}
+  .lightbox .close{position:absolute;top:.6rem;right:1rem;color:#fff;font-size:2rem;line-height:1;cursor:pointer;background:none;border:none}
   footer{text-align:center;color:var(--muted);padding:1.5rem 1rem 2rem;font-size:.95rem}
   @media (max-width:560px){header h1{font-size:1.5rem}.times,.cards{grid-template-columns:1fr}nav a{margin:0 .4rem;font-size:.95rem}}
 </style>
@@ -65,7 +69,7 @@
       <li>Mesterséges intelligencia és grafikai programok használata nem kizárt, de az eredetiség és az innováció előnyt élvez.</li>
     </ul>
     <p><strong>Határidő: 2027. február 15.</strong> — az elkészült terveket a csapatparancsnoknak küldjétek be, ő továbbítja a körzetnek. A pályázatokat a nyugati tiszti konferencia alatt bírálják el, a <strong>nyertes 100 dollárt kap</strong> a körzettől.</p>
-    <p><img src="kmcssz-terkep.webp" alt="A KMCSSZ cserkészkerületei világtérképen, a Nyugati körzet kiemelve" style="max-width:100%;height:auto" loading="lazy"></p>
+    <p><a class="maplink" href="kmcssz-terkep.webp"><img src="kmcssz-terkep.webp" alt="A KMCSSZ cserkészkerületei világtérképen, a Nyugati körzet kiemelve" style="max-width:100%;height:auto" loading="lazy"></a></p>
     <p>Emlékeztető: csapatunk a KMCSSZ USA cserkészkerület Nyugati körzetének tagja — a körzet részei a kaliforniai, oregoni és washingtoni csapatok. A KMCSSZ kerületeiről és körzeteiről itt olvashattok: <a href="https://kmcssz.org/a-szervezet/" target="_blank" rel="noopener">kmcssz.org/a-szervezet</a></p>
   </section>
   <section id="vk-kovetelmenyek">
@@ -153,5 +157,14 @@ if(new URLSearchParams(location.search).has('va-disable')){try{localStorage.setI
 window.va('beforeSend',function(e){try{if(localStorage.getItem('va-disable'))return null}catch(x){}return e});
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<div class="lightbox" id="lightbox"><button class="close" aria-label="Bezárás">×</button><img alt=""></div>
+<script>
+(function(){var lb=document.getElementById('lightbox'),img=lb.querySelector('img');
+document.querySelectorAll('a.maplink').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();img.src=a.getAttribute('href');img.alt=a.textContent.trim();lb.classList.add('open')})});
+function close(){lb.classList.remove('open');img.src=''}
+lb.addEventListener('click',close);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+</script>
 </body>
 </html>

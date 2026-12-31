@@ -32,6 +32,10 @@
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.8rem}
   .cardlink{display:block;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:1rem;text-decoration:none;color:var(--ink)}
   .cardlink strong{display:block;color:var(--green-dark);font-size:1.05rem;margin-bottom:.3rem}
+  .lightbox{position:fixed;inset:0;background:rgba(20,30,20,.88);display:none;align-items:center;justify-content:center;z-index:99;padding:1rem}
+  .lightbox.open{display:flex}
+  .lightbox img{max-width:96vw;max-height:92vh;background:#fff;border-radius:8px}
+  .lightbox .close{position:absolute;top:.6rem;right:1rem;color:#fff;font-size:2rem;line-height:1;cursor:pointer;background:none;border:none}
   footer{text-align:center;color:var(--muted);padding:1.5rem 1rem 2rem;font-size:.95rem}
   @media (max-width:560px){header h1{font-size:1.5rem}.times,.cards{grid-template-columns:1fr}nav a{margin:0 .4rem;font-size:.95rem}}
 </style>
@@ -62,13 +66,13 @@
     <h2>Mi a cserkészet?</h2>
     <img class="sideimg" src="wosm-logo.webp" alt="A WOSM (World Organization of the Scout Movement) emblémája">
     <p>A cserkészet a világ legnagyobb ifjúsági mozgalma: 1907-ben, Angliában alapította Robert Baden-Powell, ma több mint 50 millió tagja van világszerte. A cserkészek kis közösségekben, őrsökben tanulják meg a természetjárást, a táborozást, az önállóságot és az egymás iránti felelősséget — mindezt játékos formában, a „learning by doing”, vagyis a cselekedve tanulás elve alapján. A cserkészet célja jellemes, talpraesett, másokért élő fiatalok nevelése.</p>
-    <p><a href="https://hu.wikipedia.org/wiki/Cserk%C3%A9szet" target="_blank" rel="noopener">Többet a cserkészetről a Wikipédián →</a> · <a href="vilagcserkeszet-terkep.webp" target="_blank" rel="noopener">Ahol nincs cserkészet — térkép →</a></p>
+    <p><a href="https://hu.wikipedia.org/wiki/Cserk%C3%A9szet" target="_blank" rel="noopener">Többet a cserkészetről a Wikipédián →</a> · <a class="maplink" href="vilagcserkeszet-terkep.webp">Ahol nincs cserkészet — térkép →</a></p>
   </section>
   <section>
     <h2>A KMCSSZ</h2>
     <img class="sideimg" src="kmcssz-logo.webp" alt="A KMCSSZ logója">
     <p>Csapatunk a Külföldi Magyar Cserkészszövetség (KMCSSZ) tagja. A szövetséget 1945-ben, Németországban alapították a hazájukból menekült magyar cserkészek, hogy a diaszpórában élő magyar fiatalok megőrizhessék nyelvüket, kultúrájukat és cserkészhagyományaikat. Ma a KMCSSZ csapatai Észak- és Dél-Amerikában, Európában és Ausztráliában működnek, és a szövetség a Cserkészmozgalom Világszervezetének (WOSM) is tagja.</p>
-    <p><a href="https://kmcssz.org/" target="_blank" rel="noopener">A KMCSSZ honlapja: kmcssz.org →</a> · <a href="kmcssz-terkep.webp" target="_blank" rel="noopener">Lássuk a térképen →</a></p>
+    <p><a href="https://kmcssz.org/" target="_blank" rel="noopener">A KMCSSZ honlapja: kmcssz.org →</a> · <a class="maplink" href="kmcssz-terkep.webp">Lássuk a térképen →</a></p>
     <p>A KMCSSZ 2027-es évre való küldetése, ami mellé örömmel állunk be mi is:<br><strong>„Van még feladatunk, amíg nem minden magyar gyermeknek adatik meg a lehetőség, hogy egy cserkésztábortűz mellett üljön, magyarul énekeljen, barátságokat kössön, és megtapasztalja a valahová tartozás örömét.”</strong></p>
   </section>
   <section>
@@ -93,5 +97,14 @@ if(new URLSearchParams(location.search).has('va-disable')){try{localStorage.setI
 window.va('beforeSend',function(e){try{if(localStorage.getItem('va-disable'))return null}catch(x){}return e});
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<div class="lightbox" id="lightbox"><button class="close" aria-label="Bezárás">×</button><img alt=""></div>
+<script>
+(function(){var lb=document.getElementById('lightbox'),img=lb.querySelector('img');
+document.querySelectorAll('a.maplink').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();img.src=a.getAttribute('href');img.alt=a.textContent.trim();lb.classList.add('open')})});
+function close(){lb.classList.remove('open');img.src=''}
+lb.addEventListener('click',close);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+})();
+</script>
 </body>
 </html>
